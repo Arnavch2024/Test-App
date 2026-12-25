@@ -1,0 +1,171 @@
+import { GoogleGenAI, type Interactions } from '@google/genai';
+import { z } from 'zod';
+import { BrainError, parseOutput, type Brain, type BrainResult, type History } from './brain.ts';
+import { costOf } from './cost.ts';
+import {
+  FEEDBACK_SYSTEM,
+  MARGARET_SYSTEM,
+  feedbackOutputSchema,
+  turnOutputSchema,
+  type FeedbackOutput,
+  type TurnOutput,
+} from './persona.ts';
+
+type Step = Interactions.Step;
+
+const content = (text: string) => [{ type: 'text' as const, text }];
+
+/**
+ * Notes travel in the student's turn, as a labelled part before their words: only some
+ * Gemini models accept separate system messages, and backups must read the same history.
+ */
+function toGemini(history: History): Step[] {
+  return history.flatMap((message, index): Step[] => {
+    switch (message.role) {
+      case 'student': {
+        const next = history[index + 1];
+        const words = content(message.text);
+        return [
+          {
+            type: 'user_input',
+            content:
+              next?.role === 'note'
+                ? [...content(`[${next.text}]\nThe student says:`), ...words]
+                : words,
+          },
+        ];
+      }
+      case 'note':
+        return [];
+      case 'margaret':
+        return (
+          (message.raw as Step[] | undefined) ?? [
+            { type: 'model_output', content: content(message.text) },
+          ]
+        );
+    }
+  });
+}
+
+function toBrainError(error: unknown): BrainError {
+  const status = (error as { status?: unknown }).status;
+  if (status === 429) return new BrainError('busy', { cause: error });
+  // Google answers 400, not 401, to an invalid key.
+  if (status === 400 || status === 401 || status === 403 || status === 404) {
+    return new BrainError('misconfigured', { cause: error });
+  }
+  return new BrainError('unavailable', { cause: error });
+}
+
+interface CallOptions<S extends z.ZodType> {
+  schema: S;
+  system: string;
+  input: Step[];
+  thinking: 'low' | 'medium';
+  maxTokens: number;
+  /** For each model tried. */
+  timeout: number;
+  signal?: AbortSignal | undefined;
+}
+
+export class GeminiBrain implements Brain {
+  readonly mode = 'live';
+  private readonly models: readonly string[];
+  private readonly client: GoogleGenAI;
+
+  /** Tries each model in turn: free models are often overloaded, seldom all at once. */
+  constructor(models: readonly string[], client: GoogleGenAI) {
+    this.models = models;
+    this.client = client;
+  }
+
+  turn(history: History, signal?: AbortSignal): Promise<BrainResult<TurnOutput>> {
+    return this.call({
+      schema: turnOutputSchema,
+      system: MARGARET_SYSTEM,
+      input: toGemini(history),
+      thinking: 'low', // A spoken reply has to arrive quickly.
+      maxTokens: 4000, // Includes thinking.
+      timeout: 9_000,
+      signal,
+    });
+  }
+
+  feedback(transcript: string): Promise<BrainResult<FeedbackOutput>> {
+    return this.call({
+      schema: feedbackOutputSchema,
+      system: FEEDBACK_SYSTEM,
+      input: [{ type: 'user_input', content: content(transcript) }],
+      thinking: 'medium',
+      maxTokens: 8000,
+      timeout: 30_000,
+    });
+  }
+
+  private async call<S extends z.ZodType>(
+    options: CallOptions<S>,
+  ): Promise<BrainResult<z.infer<S>>> {
+    let failure = new BrainError('misconfigured');
+    for (const model of this.models) {
+      try {
+        return await this.callModel(model, options);
+      } catch (error) {
+        if (!(error instanceof BrainError)) throw error;
+        failure = error;
+        const worthAnother = error.reason === 'busy' || error.reason === 'unavailable';
+        if (!worthAnother || options.signal?.aborted) break;
+      }
+    }
+    throw failure;
+  }
+
+  private async callModel<S extends z.ZodType>(
+    model: string,
+    options: CallOptions<S>,
+  ): Promise<BrainResult<z.infer<S>>> {
+    let response: Interactions.Interaction;
+    try {
+      response = await this.client.interactions.create(
+        {
+          model,
+          // Google keeps conversations by default. The app sends the history itself instead.
+          store: false,
+          system_instruction: options.system,
+          input: options.input,
+          generation_config: {
+            thinking_level: options.thinking,
+            max_output_tokens: options.maxTokens,
+          },
+          response_format: {
+            type: 'text',
+            mime_type: 'application/json',
+            schema: z.toJSONSchema(options.schema),
+          },
+        },
+        { timeout: options.timeout, maxRetries: 0, signal: options.signal },
+      );
+    } catch (error) {
+      throw toBrainError(error);
+    }
+
+    const usage = response.usage;
+    const cached = usage?.total_cached_tokens ?? 0;
+    const costUsd = costOf(model, {
+      input: Math.max(0, (usage?.total_input_tokens ?? 0) - cached),
+      output: (usage?.total_output_tokens ?? 0) + (usage?.total_thought_tokens ?? 0),
+      cacheRead: cached,
+      cacheWrite: 0,
+    });
+    if (response.status !== 'completed') throw new BrainError('invalid_output', { costUsd });
+
+    const steps = response.steps ?? [];
+    const text = steps
+      .flatMap((step) => (step.type === 'model_output' ? (step.content ?? []) : []))
+      .map((part) => (part.type === 'text' ? part.text : ''))
+      .join('');
+    // Google reports a blocked reply as a finished one with nothing in it.
+    if (!text) throw new BrainError('declined', { costUsd });
+    const data = parseOutput(options.schema, text, costUsd);
+    return { data, text, raw: steps, model, costUsd };
+  }
+}
