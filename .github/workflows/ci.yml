@@ -54,7 +54,7 @@ jobs:
       - run: docker build -t margaret .
       - name: Starts, answers and does not run as root
         run: |
-          docker run -d --name m -e AI_PROVIDER=mock -p 8787:8787 margaret
+          docker run -d --name margaret-test -e AI_PROVIDER=mock -p 8787:8787 margaret
           for i in $(seq 20); do curl -fs localhost:8787/healthz && break; sleep 1; done
           curl -fs localhost:8787/ | grep -q Margaret
-          test "$(docker exec m id -u)" != 0
+          test "$(docker exec margaret-test id -u)" != 0
