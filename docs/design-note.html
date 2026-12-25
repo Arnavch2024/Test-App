@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Meet Margaret: design note</title>
+    <style>
+      @page {
+        size: A4;
+        margin: 10mm 16mm;
+      }
+      body {
+        font:
+          9.6pt/1.4 'Segoe UI',
+          Arial,
+          sans-serif;
+        color: #1d2b33;
+        margin: 0;
+      }
+      h1 {
+        font-size: 19pt;
+        line-height: 1.1;
+        margin: 0 0 2mm;
+        color: #7a2f52;
+      }
+      h2 {
+        font-size: 11.5pt;
+        margin: 2.7mm 0 0.8mm;
+        color: #7a2f52;
+      }
+      p,
+      ul {
+        margin: 0 0 1.4mm;
+      }
+      ul {
+        padding-left: 4.5mm;
+      }
+      li {
+        margin-bottom: 0.6mm;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 1mm 0 1.6mm;
+      }
+      td,
+      th {
+        text-align: left;
+        padding: 0.8mm 2mm 0.8mm 0;
+        border-bottom: 0.3mm solid #b4cdc5;
+      }
+      td:last-child,
+      th:last-child {
+        text-align: right;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Meet Margaret</h1>
+    <p>
+      A web prototype where care students practise, by voice, with a fictional 82-year-old resident
+      who has mild memory loss and doesn’t want a shower.
+    </p>
+
+    <h2>Design choices</h2>
+    <ul>
+      <li>
+        <b>Getting a yes is not the goal.</b> A refusal the student respects, or a wash at the
+        basin, counts as a good outcome. If the AI ever let pressure win her agreement, the server
+        replaces that reply.
+      </li>
+      <li>
+        <b>Manner changes the outcome.</b> Each message is judged respectful, neutral, rushed or
+        forceful, which moves a trust score kept by the server. Speaking pace and talking over her
+        count too. Students never see the score. They have to read her face and words.
+      </li>
+      <li>
+        <b>She remembers the conversation.</b> She may repeat a story late in a long visit, but
+        never forgets the student’s name or promises.
+      </li>
+      <li>
+        <b>The student’s wellbeing comes first.</b> It is judged before Margaret’s words are used,
+        and clear phrases are caught even if the AI is down. The role-play then stops, in a
+        different voice and colour, with fixed wording and the trainer’s details. A distressed
+        student gets no score.
+      </li>
+      <li>
+        <b>Feedback leads back to practice.</b> Students can retry a moment that went wrong and
+        compare both versions.
+      </li>
+      <li>
+        <b>Simple to run.</b> One TypeScript service, one AI call per turn (Google Gemini; OpenAI
+        and Claude are built in but untried), the browser’s own speech, and no database.
+        Conversations are held in memory and then erased.
+      </li>
+    </ul>
+
+    <h2>Limitations</h2>
+    <ul>
+      <li>
+        It reads words, pace and interruptions, not tone of voice. A cold “of course, Margaret”
+        looks kind in text.
+      </li>
+      <li>
+        Speech works in Edge and Chrome, may send audio to the browser’s maker, and can mishear
+        accents. Typing is always available. Voice quality depends on the device.
+      </li>
+      <li>
+        <b>The free plan is for this demo only.</b> Google may use the text and have people read it.
+        Its terms exclude under-18s, and apps offered to users in the UK, EEA or Switzerland. Real
+        students need the paid plan or another provider.
+      </li>
+      <li>
+        Distress detection can miss things or stop too early. It doesn’t alert anyone, so a trainer
+        must be nearby.
+      </li>
+      <li>
+        Feedback is AI-written coaching, not an assessment. No care professional has reviewed
+        Margaret or the feedback criteria yet.
+      </li>
+      <li>It runs as a single server, and a restart ends conversations in progress.</li>
+    </ul>
+
+    <h2>Cost and reply speed</h2>
+    <p>
+      <b>Cost per session: $0 on Google’s free plan</b>, within its request limits, or about
+      <b>US$0.012 on the paid plan</b>. That is measured from one typed 12-turn session with
+      feedback, at list prices on 24 December 2026. A class of 30 would cost about $0.40, plus
+      hosting.
+    </p>
+    <table>
+      <tr>
+        <th>What the student waits for</th>
+        <th>Time</th>
+      </tr>
+      <tr>
+        <td>App waits to be sure they have finished speaking (set by design)</td>
+        <td>1.8 s</td>
+      </tr>
+      <tr>
+        <td>AI reply (median, in four test runs on one day)</td>
+        <td>1.4 to 3.9 s</td>
+      </tr>
+      <tr>
+        <td>Browser speech in and out</td>
+        <td>not measured</td>
+      </tr>
+    </table>
+    <p>
+      The main model (Gemini 3.5 Flash-Lite) was chosen for speed: on the test day, larger free
+      models took up to 48 seconds or were overloaded. If it fails, the app switches to a backup
+      model.
+    </p>
+
+    <h2>How it was tested</h2>
+    <p>
+      Automated tests cover the rules and screens. Against the real AI, 13 of 14 test conversations
+      passed in the final run. The miss was an unneeded wellbeing check on a frustrated student; it
+      then passed eight repeats. An AI coding assistant wrote the scenarios alongside the app, so
+      they don’t prove it is safe for every student.
+    </p>
+
+    <h2>Next steps</h2>
+    <ul>
+      <li>
+        Review Margaret, the feedback and the distress wording with trainers, a safeguarding lead
+        and people living with dementia.
+      </li>
+      <li>Pilot with a small group, and compare the feedback with a trainer’s own judgement.</li>
+      <li>Alert the trainer directly when a student is distressed.</li>
+      <li>Try a dedicated speech service for a more natural voice, accent accuracy and tone.</li>
+      <li>Add more residents and situations, then college sign-in and a shared session store.</li>
+    </ul>
+  </body>
+</html>
