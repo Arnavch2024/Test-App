@@ -1,0 +1,974 @@
+:root {
+  --wall: #cfe0da;
+  --wall-deep: #b4cdc5;
+  --paper: #ffffff;
+  --ink: #1d2b33;
+  --ink-soft: #46565e;
+  --mulberry: #7a2f52;
+  --mulberry-deep: #5e2240;
+  --line: #8fa9a1;
+  --alert: #8a2a12;
+  --alert-wash: #fdeee8;
+  --calm: #17324d;
+  color: var(--ink);
+  background: var(--wall);
+  font:
+    400 1.125rem/1.55 'Atkinson Hyperlegible Next Variable',
+    system-ui,
+    sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+h1,
+h2,
+p,
+ul,
+ol,
+figure,
+blockquote {
+  margin: 0;
+  padding: 0;
+}
+h1 {
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 3.1rem);
+  font-weight: 750;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+h1:focus {
+  outline: none;
+}
+.lead {
+  font-size: 1.3rem;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.app {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+h2 {
+  text-wrap: balance;
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+dl,
+dd {
+  margin: 0;
+}
+a {
+  color: inherit;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+/* Pages */
+.topbar {
+  width: min(100%, 70rem);
+  min-height: 3.75rem;
+  margin: 0 auto;
+  padding: 0.5rem clamp(1rem, 3vw, 2.5rem) 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  font-weight: 650;
+}
+.back svg {
+  width: 1.4rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.topbar ol {
+  display: flex;
+  margin-left: auto;
+  list-style: none;
+  color: var(--ink-soft);
+  font-size: 1rem;
+}
+.topbar li + li::before {
+  content: '';
+  display: inline-block;
+  width: 1.5rem;
+  margin: 0 0.6rem;
+  vertical-align: middle;
+  border-top: 2px solid var(--line);
+}
+.topbar [aria-current] {
+  color: var(--mulberry-deep);
+  font-weight: 750;
+}
+main {
+  flex: 1;
+  width: min(100%, 70rem);
+  margin: 0 auto;
+  padding: clamp(1rem, 3vw, 2.5rem);
+  display: grid;
+}
+.mock-banner {
+  background: var(--ink);
+  color: #fff;
+  text-align: center;
+  padding: 0.4rem 1rem;
+  font-size: 1rem;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+button,
+.button {
+  min-height: 3rem;
+  padding: 0.6rem 1.2rem;
+  border: 2px solid var(--ink);
+  border-radius: 0.6rem;
+  background: var(--paper);
+  font-weight: 650;
+  cursor: pointer;
+}
+button:hover:not(:disabled),
+.button:hover {
+  background: #e9f1ee;
+}
+button:disabled {
+  cursor: default;
+  color: var(--ink-soft);
+  border-color: var(--line);
+}
+button.primary,
+.button.primary {
+  background: var(--mulberry);
+  border-color: var(--mulberry);
+  color: #fff;
+}
+button.primary:hover:not(:disabled),
+.button.primary:hover {
+  background: var(--mulberry-deep);
+}
+button.primary:disabled {
+  background: var(--ink-soft);
+  border-color: var(--ink-soft);
+}
+:focus-visible {
+  outline: 3px solid var(--calm);
+  outline-offset: 3px;
+}
+.field {
+  display: grid;
+  gap: 0.25rem;
+  font-weight: 650;
+}
+input {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.5rem 0.8rem;
+  border: 2px solid var(--ink-soft);
+  border-radius: 0.6rem;
+  background: var(--paper);
+  font-weight: 400;
+}
+.notice {
+  padding: 0.7rem 1rem;
+  border-radius: 0.6rem;
+  background: var(--alert-wash);
+  color: var(--alert);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* Margaret */
+.portrait svg {
+  display: block;
+  width: 100%;
+  max-height: 62dvh;
+}
+.portrait figcaption {
+  text-align: center;
+  color: var(--ink-soft);
+  padding-top: 0.75rem;
+  border-top: 3px solid var(--line);
+}
+.p-floor {
+  fill: var(--wall-deep);
+}
+.p-sky {
+  fill: #eaf4f6;
+}
+.p-hill {
+  fill: #a9c9a0;
+}
+.p-frame {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 5;
+}
+.p-curtain {
+  fill: #e3b7bf;
+}
+.p-rail,
+.p-aerial {
+  fill: none;
+  stroke: #8a6248;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.p-aerial {
+  stroke: #6d7a80;
+  stroke-width: 2.5;
+}
+.p-wood {
+  fill: #9a6f52;
+}
+.p-photo {
+  fill: #f1e6d3;
+}
+.p-suit {
+  fill: #4c5a66;
+}
+.p-dress {
+  fill: #c98a98;
+}
+.p-young-hair {
+  fill: #5b3d35;
+}
+.p-stem {
+  fill: none;
+  stroke: #5b7d55;
+  stroke-width: 3;
+}
+.p-rose {
+  fill: #b8324f;
+}
+.p-petal {
+  fill: none;
+  stroke: #f0b3c0;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.p-vase {
+  fill: #f7f7f2;
+}
+.p-radio {
+  fill: #c8744f;
+}
+.p-speaker {
+  fill: #7d432b;
+}
+.p-dial {
+  fill: none;
+  stroke: #f6dfc4;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.p-knob {
+  fill: #f6dfc4;
+}
+.p-cup {
+  fill: #fff;
+  stroke: #fff;
+  stroke-width: 2;
+  fill-rule: evenodd;
+}
+.p-steam {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  animation: steam 3.5s ease-in-out infinite alternate;
+}
+@keyframes steam {
+  from {
+    opacity: 0.35;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 0.9;
+    transform: translateY(-3px);
+  }
+}
+.p-chair-back,
+.p-arm {
+  fill: #4c6f64;
+}
+.p-chair {
+  fill: #5f8478;
+}
+.p-lace {
+  fill: #f3f1ea;
+}
+.p-buttons {
+  fill: #e9c9d5;
+}
+.p-brooch {
+  fill: #f0cf7a;
+}
+.p-strands {
+  fill: none;
+  stroke: #cfccc8;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.p-cheeks {
+  fill: #e2a192;
+  opacity: 0.45;
+}
+.p-cardigan {
+  fill: var(--mulberry);
+}
+.p-blouse {
+  fill: #f4e9ec;
+}
+.p-seam {
+  fill: none;
+  stroke: var(--mulberry-deep);
+  stroke-width: 3;
+}
+.p-skin {
+  fill: #efcdb8;
+}
+.p-hair {
+  fill: #eceae7;
+}
+.p-lines path {
+  fill: none;
+  stroke: #5b3d35;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+.p-lines .p-soft {
+  stroke: #cf9f88;
+  stroke-width: 2.5;
+}
+.p-eyes {
+  fill: #33262a;
+  transition: transform 0.6s;
+}
+.p-glasses {
+  fill: none;
+  stroke: #5e4a6b;
+  stroke-width: 3;
+}
+.p-open-mouth {
+  fill: #7c3a3a;
+  opacity: 0;
+}
+/* Moods: slow changes, as a person's would be. "translate" is left free for breathing and nodding. */
+.p-person,
+.p-body,
+.p-head,
+.p-face,
+.p-folded {
+  transition: transform 0.9s ease;
+}
+.p-person {
+  transform-origin: 160px 340px;
+  animation: breathe 2.4s ease-in-out infinite alternate;
+}
+.p-head {
+  transform-origin: 160px 225px;
+}
+.p-lines path {
+  transition:
+    d 0.7s ease,
+    opacity 0.7s ease;
+}
+.p-lines .p-smiling-eyes {
+  stroke: #cf9f88;
+  stroke-width: 2.5;
+  opacity: 0;
+}
+.p-eyes circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 5.2s infinite;
+}
+.p-folded {
+  fill: none;
+  stroke-linecap: round;
+  transform: translateY(75px);
+}
+.p-sleeve-edge {
+  stroke: var(--mulberry-deep);
+  stroke-width: 34;
+}
+.p-sleeve {
+  stroke: var(--mulberry);
+  stroke-width: 29;
+}
+.p-hand {
+  stroke: #efcdb8;
+  stroke-width: 17;
+}
+
+[data-mood='guarded'] .p-body {
+  transform: translateY(-3px);
+}
+[data-mood='upset'] .p-person {
+  transform: translateX(-12px) rotate(-5deg);
+}
+[data-mood='upset'] .p-face {
+  transform: translateX(-9px);
+}
+[data-mood='upset'] .p-eyes {
+  transform: translate(-6px, 4px);
+}
+[data-mood='upset'] .p-folded {
+  transform: none;
+}
+[data-mood='settled'] .p-body {
+  transform: translateY(2px);
+}
+[data-mood='warm'] .p-person {
+  transform: rotate(2.5deg);
+}
+[data-mood='warm'] .p-body {
+  transform: translateY(5px);
+}
+[data-mood='warm'] .p-smiling-eyes {
+  opacity: 1;
+}
+
+/* Listening and thinking. When she is upset she stays turned away. */
+[data-attention='listening'] .p-head {
+  transform: rotate(5deg);
+  animation: nod 4.5s ease-in-out 1s infinite;
+}
+[data-attention='listening']:not([data-mood='upset']) .p-eyes {
+  transform: translate(3px, 0);
+}
+[data-attention='thinking']:not([data-mood='upset']) .p-head {
+  transform: rotate(2deg);
+}
+[data-attention='thinking']:not([data-mood='upset']) .p-face {
+  transform: translate(7px, -2px);
+}
+[data-attention='thinking']:not([data-mood='upset']) .p-eyes {
+  transform: translate(6px, -5px);
+}
+[data-mood='upset'][data-attention='listening'] .p-head {
+  transform: none;
+  animation: none;
+}
+[data-speaking='true'] .p-head {
+  animation: nod 2.6s ease-in-out infinite;
+}
+@keyframes breathe {
+  to {
+    translate: 0 2px;
+  }
+}
+@keyframes nod {
+  0%,
+  60%,
+  100% {
+    translate: 0 0;
+  }
+  80% {
+    translate: 0 3px;
+  }
+}
+@keyframes blink {
+  0%,
+  95%,
+  100% {
+    scale: 1 1;
+  }
+  97.5% {
+    scale: 1 0.1;
+  }
+}
+[data-speaking='true'] .p-open-mouth {
+  animation: talk 0.42s infinite alternate;
+}
+[data-speaking='true'] .p-mouth {
+  opacity: 0;
+}
+@keyframes talk {
+  from {
+    opacity: 1;
+    transform: scaleY(0.35);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1.15);
+  }
+}
+.p-open-mouth {
+  transform-origin: 160px 186px;
+}
+
+/* Home */
+.home {
+  display: grid;
+  gap: clamp(2rem, 5vw, 3.5rem);
+}
+.home .portrait figcaption {
+  display: none;
+}
+.waiting {
+  width: 100%;
+  display: grid;
+  gap: 0.9rem;
+  justify-items: start;
+  padding: 1.1rem 1.25rem;
+  border-radius: 0.9rem;
+  background: var(--paper);
+}
+.before {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: clamp(1.5rem, 5vw, 4rem);
+  align-items: start;
+}
+.door-card {
+  padding: 1.5rem;
+  border-radius: 0.9rem;
+  background: var(--mulberry);
+  color: #fff;
+}
+.before dl {
+  display: grid;
+  gap: 0.8rem;
+  margin-top: 1rem;
+}
+.before dt {
+  font-weight: 700;
+}
+.door-card dt {
+  color: #f6d5e1;
+  font-weight: 400;
+  font-size: 1rem;
+}
+.door-card dd {
+  font-size: 1.2rem;
+  line-height: 1.35;
+}
+.looks-at p {
+  margin-top: 1.1rem;
+  font-weight: 650;
+}
+.briefing {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: clamp(1.5rem, 5vw, 4rem);
+  align-items: center;
+}
+.briefing form {
+  display: grid;
+  gap: 1.1rem;
+  justify-items: start;
+}
+.ground-rules {
+  display: grid;
+  gap: 0.5rem;
+  padding-left: 1.2rem;
+  color: var(--ink-soft);
+  font-size: 1.05rem;
+}
+
+/* Conversation */
+.conversation {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 5fr) minmax(0, 6fr);
+  gap: 1.25rem clamp(1.5rem, 4vw, 3rem);
+}
+.conversation header {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  justify-content: space-between;
+  align-items: center;
+}
+.conversation .portrait {
+  align-self: end;
+}
+.talk {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  min-width: 0;
+}
+.log {
+  flex: 1 1 14rem;
+  height: 14rem;
+  overflow-y: auto;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1.1rem 1.25rem;
+  border-radius: 0.9rem;
+  background: var(--paper);
+}
+.log li,
+.transcript li {
+  max-width: 34rem;
+}
+.log .who,
+.transcript .who {
+  display: block;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.log [data-who='margaret'] {
+  font-size: 1.25rem;
+}
+.log [data-who='margaret'] .who,
+.transcript [data-who='margaret'] .who {
+  color: var(--mulberry);
+}
+.transcript {
+  list-style: none;
+  display: grid;
+  gap: 0.9rem;
+  padding: 0.4rem 0 1rem;
+}
+.interim {
+  min-height: 1.6em;
+  color: var(--ink-soft);
+}
+.controls {
+  display: grid;
+  gap: 1rem;
+}
+.microphone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 4.75rem;
+  font-size: 1.3rem;
+  border-radius: 1rem;
+  background: var(--mulberry);
+  border-color: var(--mulberry);
+  color: #fff;
+}
+.microphone:hover:not(:disabled) {
+  background: var(--mulberry-deep);
+}
+.microphone:disabled {
+  background: var(--wall-deep);
+  border-color: var(--wall-deep);
+  color: var(--ink);
+}
+.microphone[data-activity='listening'] {
+  background: var(--paper);
+  color: var(--mulberry);
+  animation: listening 1.4s infinite;
+}
+.microphone svg {
+  width: 2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+@keyframes listening {
+  50% {
+    box-shadow: 0 0 0 0.6rem rgb(122 47 82 / 22%);
+  }
+}
+.typing {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.6rem;
+  align-items: end;
+}
+
+/* Out of character: nothing here should look like Margaret's room. */
+.app[data-screen='stepped_out'] {
+  background: var(--calm);
+  color: #fff;
+}
+.stepped-out {
+  align-self: center;
+  max-width: 44rem;
+  display: grid;
+  gap: 1.75rem;
+}
+.trainer {
+  display: grid;
+  padding: 1.25rem 1.5rem;
+  border-radius: 0.9rem;
+  background: #fff;
+  color: var(--ink);
+  font-size: 1.25rem;
+}
+.trainer span {
+  font-size: 1rem;
+  color: var(--ink-soft);
+}
+.trainer strong {
+  font-size: 1.6rem;
+  line-height: 1.25;
+}
+.trainer strong::first-letter {
+  text-transform: uppercase;
+}
+.stepped-out button {
+  color: var(--ink);
+}
+.stepped-out button.primary {
+  background: #ffd36e;
+  border-color: #ffd36e;
+}
+.stepped-out button.primary:hover:not(:disabled) {
+  background: #ffe09a;
+}
+.stepped-out :focus-visible {
+  outline-color: #ffd36e;
+}
+
+/* Feedback */
+.results {
+  display: grid;
+  gap: 1.75rem;
+  align-content: start;
+  justify-items: start;
+}
+.results > .lead,
+.verdict .lead {
+  max-width: 46rem;
+}
+.verdict {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: clamp(1.25rem, 4vw, 3rem);
+  align-items: center;
+}
+.verdict > div {
+  display: grid;
+  gap: 1rem;
+}
+.verdict .portrait svg {
+  max-height: 17rem;
+}
+.reread {
+  width: 100%;
+  padding: 0.4rem 1.25rem;
+  border-radius: 0.9rem;
+  background: var(--paper);
+}
+.reread summary {
+  padding: 0.7rem 0;
+  font-weight: 650;
+  cursor: pointer;
+}
+.areas {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: 1rem;
+}
+.areas article {
+  display: grid;
+  align-content: start;
+  gap: 0.7rem;
+  padding: 1.25rem;
+  border-radius: 0.9rem;
+  background: var(--paper);
+}
+.areas h2 {
+  font-size: 1.35rem;
+  line-height: 1.2;
+}
+.rating {
+  justify-self: start;
+  padding: 0.1rem 0.7rem;
+  border-radius: 0.4rem;
+  font-weight: 700;
+  background: #e6ebe9;
+}
+[data-rating='strong'] .rating {
+  background: #cdeacb;
+  color: #174a1c;
+}
+[data-rating='developing'] .rating {
+  background: #fde9b4;
+  color: #573c00;
+}
+[data-rating='needs_work'] .rating {
+  background: var(--alert-wash);
+  color: var(--alert);
+}
+h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+.moments,
+.compared {
+  width: 100%;
+  display: grid;
+  gap: 1rem;
+}
+.moments .portrait figcaption,
+.compared .portrait figcaption {
+  display: none;
+}
+.moments ol {
+  display: grid;
+  gap: 1.5rem;
+  margin: 0;
+  list-style: none;
+}
+.moments li {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: center;
+}
+.moments li > div,
+.compared article {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+}
+.moments [data-shift='away'] h3 {
+  color: var(--alert);
+}
+.her-reply {
+  color: var(--mulberry-deep);
+}
+.compared > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.compared article {
+  align-content: start;
+  padding: 1.25rem;
+  border-radius: 0.9rem;
+  background: var(--paper);
+}
+.compared .portrait {
+  width: 100%;
+  border-radius: 0.6rem;
+  background: var(--wall);
+  overflow: hidden;
+}
+.last-time {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+blockquote {
+  color: var(--ink-soft);
+}
+.try {
+  font-size: 1.4rem;
+  line-height: 1.4;
+  max-width: 44rem;
+}
+.try span {
+  display: block;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--mulberry);
+}
+.caveat {
+  color: var(--ink-soft);
+}
+
+@media (max-width: 52rem) {
+  .briefing,
+  .before,
+  .verdict,
+  .conversation {
+    grid-template: none;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .portrait svg {
+    max-height: 24dvh;
+  }
+  .moments li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6rem;
+  }
+  .compared .portrait svg {
+    max-height: none;
+  }
+  .topbar {
+    min-height: 0;
+  }
+  .topbar .back ~ ol li:not([aria-current]),
+  .topbar .back ~ ol li::before {
+    display: none;
+  }
+  /* Keep the speak button on the first screen of a phone. */
+  .conversation {
+    gap: 0.75rem;
+    align-content: start;
+  }
+  /* The bar above already shows the page name, so this is for screen readers only. */
+  .conversation h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .conversation header {
+    gap: 0.5rem;
+  }
+  .conversation header .actions {
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+  }
+  .conversation header button {
+    line-height: 1.2;
+    font-size: 1rem;
+    padding: 0.4rem 0.8rem;
+  }
+  .conversation .portrait svg {
+    max-height: 17dvh;
+  }
+  .conversation .portrait figcaption {
+    padding-top: 0.35rem;
+    font-size: 1rem;
+  }
+  .log {
+    flex: none;
+    height: 24dvh;
+    min-height: 9rem;
+    padding: 0.8rem 1rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+  [data-speaking='true'] .p-open-mouth {
+    opacity: 1;
+  }
+}
