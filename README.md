@@ -98,4 +98,6 @@ With Claude, the container can't see an `ant` sign-in from your machine, so `ANT
 
 Put it behind HTTPS, because browsers only allow the microphone on secure pages. Set `TRUST_PROXY=true` only if your proxy overwrites `X-Forwarded-For`.
 
+**On Render:** choose New > Blueprint and pick this repository. [render.yaml](render.yaml) holds the settings, with Australian emergency numbers, and Render asks for `GEMINI_API_KEY` and `ACCESS_CODE`.
+
 It runs as **one instance**: sessions, rate limits and the spend cap are in memory, so a restart ends conversations in progress. Running several needs a shared store such as Redis behind `SessionService`.

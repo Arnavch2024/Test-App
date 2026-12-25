@@ -1,0 +1,27 @@
+# Hosting settings for https://render.com (New > Blueprint). Secrets are typed in there, never here.
+services:
+  - type: web
+    name: margaret
+    runtime: docker
+    region: singapore
+    plan: free # Sleeps after 15 quiet minutes. A paid plan stays awake.
+    numInstances: 1 # Conversations are held in memory, so there must be only one.
+    healthCheckPath: /healthz
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: ACCESS_CODE
+        sync: false
+      - key: AI_PROVIDER
+        value: gemini
+      - key: MAX_DAILY_COST_USD
+        value: '2'
+      - key: TRAINER_NAME
+        value: your trainer
+      - key: TRAINER_CONTACT
+        value: this is a demo with no trainer on call, so please talk to someone you trust
+      - key: EMERGENCY_TEXT
+        value: >-
+          If you or anyone else is in immediate danger, call Triple Zero (000) now.
+          You can also call Lifeline on 13 11 14 at any time.

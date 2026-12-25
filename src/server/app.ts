@@ -125,7 +125,8 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
     return send(500, 'internal', 'Something went wrong. Please try again.');
   });
 
-  app.get('/healthz', async () => ({ ok: true }));
+  // Hosts poll this often, so it must never be refused.
+  app.get('/healthz', { config: { rateLimit: false } }, async () => ({ ok: true }));
 
   app.get('/api/info', async (): Promise<AppInfo> => ({
     mode: brain.mode,

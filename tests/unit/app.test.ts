@@ -91,6 +91,13 @@ describe('API', () => {
     expect((await post('/api/session/turn', { text: 'hi' }, b)).statusCode).toBe(200);
   });
 
+  it("never refuses the host's health checks", async () => {
+    await setup();
+    const codes = new Set<number>();
+    for (let i = 0; i < 100; i++) codes.add((await app.inject('/healthz')).statusCode);
+    expect([...codes]).toEqual([200]);
+  });
+
   it('lets a whole class open the page at once', async () => {
     await setup();
     const codes = new Set<number>();
