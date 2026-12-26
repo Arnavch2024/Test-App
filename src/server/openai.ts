@@ -3,13 +3,12 @@ import { z } from 'zod';
 import { BrainError, parseOutput, type Brain, type BrainResult, type History } from './brain.ts';
 import { costOf } from './cost.ts';
 import {
-  FEEDBACK_SYSTEM,
-  MARGARET_SYSTEM,
   feedbackOutputSchema,
-  turnOutputSchema,
+  turnSchemaFor,
   type FeedbackOutput,
   type TurnOutput,
 } from './persona.ts';
+import { SHOWER, type Scenario } from './scenarios/index.ts';
 
 type ChatMessage = OpenAI.Chat.ChatCompletionMessageParam;
 
@@ -65,11 +64,15 @@ export class OpenAIBrain implements Brain {
     this.sendEffort = sendEffort;
   }
 
-  turn(history: History, signal?: AbortSignal): Promise<BrainResult<TurnOutput>> {
+  turn(
+    history: History,
+    signal?: AbortSignal,
+    scenario: Scenario = SHOWER,
+  ): Promise<BrainResult<TurnOutput>> {
     return this.call({
       name: 'margaret_reply',
-      schema: turnOutputSchema,
-      system: MARGARET_SYSTEM,
+      schema: turnSchemaFor(Object.keys(scenario.worries)),
+      system: scenario.system,
       messages: toChat(history),
       effort: 'low', // A spoken reply has to arrive quickly.
       maxTokens: 4000, // Includes thinking.
@@ -78,11 +81,11 @@ export class OpenAIBrain implements Brain {
     });
   }
 
-  feedback(transcript: string): Promise<BrainResult<FeedbackOutput>> {
+  feedback(transcript: string, scenario: Scenario = SHOWER): Promise<BrainResult<FeedbackOutput>> {
     return this.call({
       name: 'feedback',
       schema: feedbackOutputSchema,
-      system: FEEDBACK_SYSTEM,
+      system: scenario.feedbackSystem,
       messages: [{ role: 'user', content: transcript }],
       effort: 'medium',
       maxTokens: 8000,

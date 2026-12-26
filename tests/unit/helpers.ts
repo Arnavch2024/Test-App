@@ -10,7 +10,7 @@ export const testConfig = (overrides: Partial<Config> = {}): Config => ({
 export const output = (overrides: Partial<TurnOutput> = {}): TurnOutput => ({
   student_wellbeing: 'ok',
   approach: 'neutral',
-  shower_decision: 'refusing',
+  decision: 'refusing',
   mood: 'guarded',
   worry_shared: 'none',
   reply: 'Yes, dear?',

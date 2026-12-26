@@ -3,13 +3,12 @@ import { z } from 'zod';
 import { BrainError, parseOutput, type Brain, type BrainResult, type History } from './brain.ts';
 import { costOf } from './cost.ts';
 import {
-  FEEDBACK_SYSTEM,
-  MARGARET_SYSTEM,
   feedbackOutputSchema,
-  turnOutputSchema,
+  turnSchemaFor,
   type FeedbackOutput,
   type TurnOutput,
 } from './persona.ts';
+import { SHOWER, type Scenario } from './scenarios/index.ts';
 
 type Step = Interactions.Step;
 
@@ -79,10 +78,14 @@ export class GeminiBrain implements Brain {
     this.client = client;
   }
 
-  turn(history: History, signal?: AbortSignal): Promise<BrainResult<TurnOutput>> {
+  turn(
+    history: History,
+    signal?: AbortSignal,
+    scenario: Scenario = SHOWER,
+  ): Promise<BrainResult<TurnOutput>> {
     return this.call({
-      schema: turnOutputSchema,
-      system: MARGARET_SYSTEM,
+      schema: turnSchemaFor(Object.keys(scenario.worries)),
+      system: scenario.system,
       input: toGemini(history),
       thinking: 'low', // A spoken reply has to arrive quickly.
       maxTokens: 4000, // Includes thinking.
@@ -91,10 +94,10 @@ export class GeminiBrain implements Brain {
     });
   }
 
-  feedback(transcript: string): Promise<BrainResult<FeedbackOutput>> {
+  feedback(transcript: string, scenario: Scenario = SHOWER): Promise<BrainResult<FeedbackOutput>> {
     return this.call({
       schema: feedbackOutputSchema,
-      system: FEEDBACK_SYSTEM,
+      system: scenario.feedbackSystem,
       input: [{ type: 'user_input', content: content(transcript) }],
       thinking: 'medium',
       maxTokens: 8000,

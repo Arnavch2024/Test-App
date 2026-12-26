@@ -12,20 +12,15 @@ import {
   type StepOutLevel,
   type TurnRequest,
   type TurnResponse,
-  type Worry,
 } from '../shared/api.ts';
+import type { ScenarioId } from '../shared/scenarios.ts';
 import { BrainError, type Brain, type History, type Message } from './brain.ts';
 import type { Config } from './config.ts';
 import type { DailyBudget } from './cost.ts';
-import {
-  OPENING_LINE,
-  PRESSURE_GUARD,
-  TOO_SOON_GUARD,
-  type FeedbackOutput,
-  type TurnOutput,
-} from './persona.ts';
+import { PRESSURE_GUARD, TOO_SOON_GUARD, type FeedbackOutput, type TurnOutput } from './persona.ts';
 import { buildStepOut, detectExplicitDistress } from './safety.ts';
-import { WORRIES, worriesFound, worryNote } from './worries.ts';
+import { SCENARIOS, SHOWER, type Scenario } from './scenarios/index.ts';
+import { worriesFound, worryNote } from './worries.ts';
 
 type Phase = 'active' | 'paused' | 'stopped' | 'ended';
 type Approach = TurnOutput['approach'];
@@ -36,7 +31,7 @@ interface Exchange {
   approach: Approach;
   mood: Mood;
   /** The worry she told the student about in this reply. */
-  worry: Worry | null;
+  worry: string | null;
   /** Margaret was told to repeat herself in this reply. */
   slip: boolean;
   /** How things stood before it, so the student can go back and try again. */
@@ -44,6 +39,7 @@ interface Exchange {
 }
 
 interface Session {
+  scenario: Scenario;
   phase: Phase;
   history: History;
   exchanges: Exchange[];
@@ -83,16 +79,20 @@ export function nextTrust(trust: number, approach: Approach): number {
  * Practice must never show pressure earning consent, whatever the model returns:
  * not in the pushy moment, and not on the next turn before trust is rebuilt.
  */
-export function consentGuard(output: TurnOutput, trustAfter: number): TurnOutput | null {
+export function consentGuard(
+  output: TurnOutput,
+  trustAfter: number,
+  scenario: Scenario = SHOWER,
+): TurnOutput | null {
   const pressured = output.approach === 'rushed' || output.approach === 'forceful';
-  if (pressured && output.shower_decision.startsWith('agreed')) {
+  if (pressured && output.decision.startsWith('agreed')) {
     return { ...PRESSURE_GUARD, approach: output.approach };
   }
   // A deep worry is never the reward for pushing her.
-  if (pressured && output.worry_shared !== 'none' && WORRIES[output.worry_shared].deep) {
+  if (pressured && scenario.worries[output.worry_shared]?.deep) {
     return { ...PRESSURE_GUARD, approach: output.approach };
   }
-  if (output.shower_decision === 'agreed_shower' && trustAfter < TRUST_TO_AGREE) {
+  if (output.decision === 'agreed' && trustAfter < TRUST_TO_AGREE) {
     return { ...TOO_SOON_GUARD, approach: output.approach };
   }
   return null;
@@ -158,32 +158,36 @@ export function verifiedQuote(quote: string, studentLines: string[]): string | n
 }
 
 function appNote(
+  scenario: Scenario,
   trust: number,
-  found: readonly Worry[],
+  found: readonly string[],
   request: TurnRequest,
   slip: boolean,
 ): string {
-  const parts = [`Trust before this message: ${trust} out of 10.`, worryNote(found)];
+  const parts = [
+    `Trust before this message: ${trust} out of 10.`,
+    worryNote(scenario.worries, found),
+  ];
   if (request.wordsPerMinute) {
     parts.push(`The student spoke at about ${Math.round(request.wordsPerMinute)} words a minute.`);
   }
   if (request.interrupted) parts.push('The student talked over Margaret.');
   if (slip) {
     parts.push(
-      'Memory slip: after a few words in answer, she repeats a small question or story from early in the visit. Skip it if the student is asking what she remembers, or is talking about her worries or the shower.',
+      `Memory slip: after a few words in answer, she repeats a small question or story from early in the visit. Skip it if the student is asking what she remembers, or is talking about her worries or ${scenario.topic}.`,
     );
   }
   return `App note, not heard by Margaret. ${parts.join(' ')}`;
 }
 
-function openingHistory(): History {
+function openingHistory(scenario: Scenario): History {
   const opening: TurnOutput = {
     student_wellbeing: 'ok',
     approach: 'neutral',
-    shower_decision: 'refusing',
+    decision: 'refusing',
     mood: 'guarded',
     worry_shared: 'none',
-    reply: OPENING_LINE,
+    reply: scenario.opening,
   };
   return [
     { role: 'student', text: '(The student comes into your room. They have not spoken yet.)' },
@@ -222,7 +226,8 @@ export class SessionService {
     return createHash('sha256').update(id).digest('hex');
   }
 
-  start(): { sessionId: string; opening: MargaretReply } {
+  start(scenarioId: ScenarioId = 'shower'): { sessionId: string; opening: MargaretReply } {
+    const scenario = SCENARIOS[scenarioId];
     this.sweep();
     this.requireBudget();
     if (this.sessions.size >= this.config.MAX_SESSIONS) {
@@ -230,8 +235,9 @@ export class SessionService {
     }
     const sessionId = randomBytes(32).toString('base64url');
     this.sessions.set(SessionService.key(sessionId), {
+      scenario,
       phase: 'active',
-      history: openingHistory(),
+      history: openingHistory(scenario),
       exchanges: [],
       trust: START_TRUST,
       mood: 'guarded',
@@ -245,7 +251,7 @@ export class SessionService {
       sessionId,
       opening: {
         kind: 'margaret',
-        text: OPENING_LINE,
+        text: scenario.opening,
         mood: 'guarded',
         turnsLeft: this.config.MAX_TURNS,
       },
@@ -280,7 +286,13 @@ export class SessionService {
         { role: 'student', text: request.text },
         {
           role: 'note',
-          text: appNote(session.trust, worriesFound(session.exchanges), request, slip),
+          text: appNote(
+            session.scenario,
+            session.trust,
+            worriesFound(session.exchanges),
+            request,
+            slip,
+          ),
         },
       ];
       const result = await this.think(session, attempt);
@@ -292,7 +304,7 @@ export class SessionService {
       let entry: Message = { role: 'margaret', text: result.text, raw: result.raw };
       const reply = speakable(output.reply);
       const trust = nextTrust(session.trust, output.approach);
-      const guarded = consentGuard(output, trust);
+      const guarded = consentGuard(output, trust, session.scenario);
       if (guarded) {
         output = guarded;
         entry = { role: 'margaret', text: JSON.stringify(output) };
@@ -371,7 +383,7 @@ export class SessionService {
       session.phase = 'active';
       return {
         lines: [
-          { who: 'margaret', text: OPENING_LINE },
+          { who: 'margaret', text: session.scenario.opening },
           ...session.exchanges.flatMap((e): Line[] => [
             { who: 'student', text: e.request.text },
             { who: 'margaret', text: e.margaret },
@@ -409,7 +421,7 @@ export class SessionService {
       };
     }
     const transcript = JSON.stringify([
-      { speaker: 'margaret', text: OPENING_LINE },
+      { speaker: 'margaret', text: session.scenario.opening },
       ...session.exchanges.flatMap((e) => [
         {
           speaker: 'student',
@@ -421,11 +433,13 @@ export class SessionService {
         { speaker: 'margaret', text: e.margaret, ...(e.slip && { memory_slip: true }) },
       ]),
     ]);
-    const { data } = await this.charge(session, () => this.brain.feedback(transcript));
-    return this.toFeedback(data, session.exchanges);
+    const { data } = await this.charge(session, () =>
+      this.brain.feedback(transcript, session.scenario),
+    );
+    return this.toFeedback(data, session.exchanges, session.scenario);
   }
 
-  private toFeedback(data: FeedbackOutput, exchanges: Exchange[]): EndResponse {
+  private toFeedback(data: FeedbackOutput, exchanges: Exchange[], scenario: Scenario): EndResponse {
     const studentLines = exchanges.map((e) => e.request.text);
     const area = (name: (typeof FEEDBACK_AREAS)[number]): FeedbackArea => ({
       rating: data[name].rating,
@@ -438,7 +452,7 @@ export class SessionService {
       summary: data.summary,
       trySaying: data.try_saying,
       moments: findMoments(exchanges),
-      worries: worriesFound(exchanges),
+      worries: worriesFound(exchanges).flatMap((id) => scenario.worries[id]?.told ?? []),
       communication: area('communication'),
       consent: area('consent'),
       dignity: area('dignity'),
@@ -458,12 +472,12 @@ export class SessionService {
     const paused = new Promise<null>((resolve) => {
       signal.addEventListener('abort', () => resolve(null), { once: true });
     });
-    const reply = this.charge(session, () => this.brain.turn(history, signal)).catch(
-      (error: unknown) => {
-        if (signal.aborted) return null;
-        throw error;
-      },
-    );
+    const reply = this.charge(session, () =>
+      this.brain.turn(history, signal, session.scenario),
+    ).catch((error: unknown) => {
+      if (signal.aborted) return null;
+      throw error;
+    });
     session.thinking = controller;
     try {
       return await Promise.race([reply, paused]);

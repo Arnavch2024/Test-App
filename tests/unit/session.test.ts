@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { BrainError } from '../../src/server/brain.ts';
 import { DailyBudget } from '../../src/server/cost.ts';
-import { OPENING_LINE, PRESSURE_GUARD, TOO_SOON_GUARD } from '../../src/server/persona.ts';
+import { PRESSURE_GUARD, TOO_SOON_GUARD } from '../../src/server/persona.ts';
+import { SHOWER } from '../../src/server/scenarios/index.ts';
 import {
   SessionService,
   nextTrust,
@@ -67,7 +68,9 @@ describe('her worries, a dependency graph', () => {
       /already told: cold.*may bring up now:.*fall.*Not to.*undressed/,
     );
     expect(note(brain, 2)).toMatch(/already told: cold.*fall.*may bring up now:.*undressed/);
-    expect(await found(service, id)).toEqual(['cold', 'fall']);
+    expect(await found(service, id)).toEqual(
+      ['cold', 'fall'].map((worry) => SHOWER.worries[worry]!.told),
+    );
   });
 
   it('never gives a deep worry to a student who is pushing', async () => {
@@ -152,7 +155,7 @@ describe('approach', () => {
   it.each(['rushed', 'forceful'] as const)('never lets a %s student win consent', async (a) => {
     const agreed = output({
       approach: a,
-      shower_decision: 'agreed_shower',
+      decision: 'agreed',
       reply: 'Oh, all right.',
     });
     const { service, id, brain } = setup(new ScriptedBrain(agreed));
@@ -166,7 +169,7 @@ describe('approach', () => {
     const { service, id } = setup(
       new ScriptedBrain(
         output({ approach: 'forceful' }),
-        output({ approach: 'respectful', shower_decision: 'agreed_shower', reply: 'Lead on.' }),
+        output({ approach: 'respectful', decision: 'agreed', reply: 'Lead on.' }),
       ),
     );
     await service.turn(id, { text: 'Get up now' });
@@ -178,7 +181,7 @@ describe('approach', () => {
   it('accepts agreement given to a respectful student', async () => {
     const agreed = output({
       approach: 'respectful',
-      shower_decision: 'agreed_shower',
+      decision: 'agreed',
       reply: 'Go on then.',
     });
     const { service, id } = setup(new ScriptedBrain(agreed));
@@ -333,7 +336,7 @@ describe('going back to a moment', () => {
     await talkThrough(session);
     expect(await service.retry(id, 1)).toEqual({
       lines: [
-        { who: 'margaret', text: OPENING_LINE },
+        { who: 'margaret', text: SHOWER.opening },
         { who: 'student', text: "I'm Sam" },
         { who: 'margaret', text: 'Hello, Sam.' },
       ],

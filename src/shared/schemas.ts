@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { MAX_TEXT_LENGTH } from './api.ts';
+import { SCENARIO_IDS } from './scenarios.ts';
 
 /** Kept apart from api.ts so the browser bundle does not include the validator. */
 
@@ -8,6 +9,7 @@ export const ratingSchema = z.enum(['strong', 'developing', 'needs_work', 'not_e
 
 export const startRequestSchema = z.strictObject({
   accessCode: z.string().max(100).optional(),
+  scenario: z.enum(SCENARIO_IDS).optional(),
 });
 
 export const retryRequestSchema = z.strictObject({

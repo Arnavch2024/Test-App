@@ -71,9 +71,6 @@ export interface RetryResponse {
   turnsLeft: number;
 }
 
-/** One of the reasons Margaret does not want a shower. */
-export type Worry = 'told' | 'cold' | 'fall' | 'undressed';
-
 export const FEEDBACK_AREAS = ['communication', 'consent', 'dignity'] as const;
 export type FeedbackAreaName = (typeof FEEDBACK_AREAS)[number];
 
@@ -83,7 +80,7 @@ export type EndResponse =
       summary: string;
       trySaying: string;
       moments: Moment[];
-      worries: Worry[];
+      worries: string[];
     } & Record<FeedbackAreaName, FeedbackArea>)
   | { kind: 'no_feedback'; message: string };
 

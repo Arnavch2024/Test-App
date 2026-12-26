@@ -9,6 +9,7 @@ import {
   type StepOut,
   type TurnRequest,
 } from '../shared/api.ts';
+import type { ScenarioId } from '../shared/scenarios.ts';
 import { RequestError, api } from './api.ts';
 import { Feedback, type SecondTry } from './pages/Feedback.tsx';
 import { Home, type OpenVisit } from './pages/Home.tsx';
@@ -51,6 +52,7 @@ export function App() {
   /** The moment being tried again, and how it went this time. */
   const [secondTry, setSecondTry] = useState<SecondTry | null>(null);
   const lastCode = useRef('');
+  const [scenario, setScenario] = useState<ScenarioId>('shower');
   const endedId = useRef('');
   const listening = useRef<Listening | null>(null);
   const here = useRef<Path>('/');
@@ -112,7 +114,7 @@ export function App() {
     breaks.current += 1;
     setActivity('opening');
     try {
-      const { sessionId: id, opening } = await api.start(accessCode || undefined);
+      const { sessionId: id, opening } = await api.start(accessCode || undefined, scenario);
       sessionId.current = id;
       lastCode.current = accessCode;
       setLines([{ who: 'margaret', text: opening.text }]);
@@ -290,6 +292,8 @@ export function App() {
             {...{ info, visit, notice, go }}
             hasFeedback={result !== null}
             busy={activity === 'opening' || activity === 'ending'}
+            scenario={scenario}
+            onChoose={setScenario}
             onBegin={begin}
           />
         )}

@@ -259,3 +259,10 @@ test('Margaret moves, but keeps still for people who ask for less motion', async
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect.poll(moving).toBe(0);
 });
+
+test('a student can choose to practise a mealtime instead', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('radio', { name: 'Lunch' }).check();
+  await page.getByRole('button', { name: 'Knock and go in' }).click();
+  await expect(page.getByText('take it away')).toBeVisible();
+});

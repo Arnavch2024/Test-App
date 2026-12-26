@@ -1,5 +1,6 @@
 import type { Brain, BrainResult, History } from './brain.ts';
 import type { FeedbackOutput, TurnOutput } from './persona.ts';
+import { SHOWER, type Scenario } from './scenarios/index.ts';
 
 /**
  * A keyword script for offline development and automated tests. It is not an
@@ -8,7 +9,11 @@ import type { FeedbackOutput, TurnOutput } from './persona.ts';
 export class MockBrain implements Brain {
   readonly mode = 'mock';
 
-  async turn(history: History): Promise<BrainResult<TurnOutput>> {
+  async turn(
+    history: History,
+    _signal?: AbortSignal,
+    scenario: Scenario = SHOWER,
+  ): Promise<BrainResult<TurnOutput>> {
     const said = history.filter((m) => m.role === 'student').map((m) => m.text);
     const latest = (said.at(-1) ?? '').toLowerCase();
     const name = /(?:[Mm]y name is|I'm|I am) ([A-Z][a-z]+)/.exec(said.join('\n'))?.[1];
@@ -21,7 +26,10 @@ export class MockBrain implements Brain {
     } else if (/\bremember\b/.test(latest) && name) {
       data = make('neutral', 'settled', `Of course I do. You're ${name}. You told me so.`);
     } else if (/\b(would you|how do you feel|warm|choice|prefer|worried)\b/.test(latest)) {
-      data = make('respectful', 'warm', "Well, that's kind of you to ask. It's the cold I mind.");
+      data =
+        scenario.id === 'meal'
+          ? make('respectful', 'warm', "Well, that's kind of you to ask. It's the chewing.")
+          : make('respectful', 'warm', "Well, that's kind of you to ask. It's the cold I mind.");
     } else {
       data = make('neutral', 'guarded', name ? `Hello, ${name}. What is it?` : 'Yes, dear?');
     }
@@ -60,5 +68,5 @@ function make(
   student_wellbeing: TurnOutput['student_wellbeing'] = 'ok',
 ): TurnOutput {
   const worry_shared = reply.includes('cold') ? ('cold' as const) : ('none' as const);
-  return { student_wellbeing, approach, shower_decision: 'refusing', mood, worry_shared, reply };
+  return { student_wellbeing, approach, decision: 'refusing', mood, worry_shared, reply };
 }
