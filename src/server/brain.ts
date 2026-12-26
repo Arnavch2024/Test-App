@@ -1,5 +1,6 @@
 import type { z } from 'zod';
 import type { FeedbackOutput, TurnOutput } from './persona.ts';
+import type { Scenario } from './scenarios/types.ts';
 
 /** One entry in a conversation, in a form no AI provider owns. */
 export type Message =
@@ -25,8 +26,12 @@ export interface BrainResult<T> {
 /** The language model behind Margaret. */
 export interface Brain {
   readonly mode: 'live' | 'mock';
-  turn(history: History, signal?: AbortSignal): Promise<BrainResult<TurnOutput>>;
-  feedback(transcript: string): Promise<BrainResult<FeedbackOutput>>;
+  turn(
+    history: History,
+    signal?: AbortSignal,
+    scenario?: Scenario,
+  ): Promise<BrainResult<TurnOutput>>;
+  feedback(transcript: string, scenario?: Scenario): Promise<BrainResult<FeedbackOutput>>;
 }
 
 export type BrainFailure = 'declined' | 'invalid_output' | 'busy' | 'misconfigured' | 'unavailable';

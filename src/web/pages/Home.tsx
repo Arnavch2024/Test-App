@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { FEEDBACK_AREAS, type AppInfo } from '../../shared/api.ts';
+import { SCENARIO_COPY, SCENARIO_IDS, type ScenarioId } from '../../shared/scenarios.ts';
 import { Portrait } from '../Portrait.tsx';
 import { PageLink, type Go } from '../router.tsx';
 import { AREAS, Notice, ScreenHeading } from '../ui.tsx';
@@ -14,14 +15,6 @@ const WHERE_TEXT_GOES: Record<AppInfo['provider'], string> = {
   mock: 'In this demo, the text stays on this server.',
 };
 
-/** Only what a care home might put on a door. Her worries are for the student to find out. */
-const DOOR_CARD = [
-  ['Used to be', 'A seamstress'],
-  ['Enjoys', 'Her roses, and the radio in the afternoon'],
-  ['Tea', 'Strong, one sugar'],
-  ['Good to know', 'She may lose track of the day, or a word'],
-];
-
 /** A visit the student has walked away from, but can still return to. */
 export type OpenVisit = 'talking' | 'paused' | 'stopped' | null;
 
@@ -32,9 +25,12 @@ export function Home(props: {
   busy: boolean;
   notice: string;
   go: Go;
+  scenario: ScenarioId;
+  onChoose(scenario: ScenarioId): void;
   onBegin(accessCode: string): void;
 }) {
   const { info, visit } = props;
+  const copy = SCENARIO_COPY[props.scenario];
   const [accessCode, setAccessCode] = useState('');
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -46,10 +42,21 @@ export function Home(props: {
         <Portrait mood="guarded" />
         <form onSubmit={submit}>
           <ScreenHeading>Meet Margaret</ScreenHeading>
-          <p className="lead">
-            Margaret is 82 and has mild memory loss. It&rsquo;s the time her care plan suggests a
-            shower, and she doesn&rsquo;t want one.
-          </p>
+          <p className="lead">Margaret is 82 and has mild memory loss. {copy.lead}</p>
+          <fieldset className="situations">
+            <legend>Situation to practise</legend>
+            {SCENARIO_IDS.map((id) => (
+              <label key={id}>
+                <input
+                  type="radio"
+                  name="scenario"
+                  checked={props.scenario === id}
+                  onChange={() => props.onChoose(id)}
+                />
+                {SCENARIO_COPY[id].name}
+              </label>
+            ))}
+          </fieldset>
           <p>
             Go in and talk with her. Find out what matters to her and respect what she decides. You
             don&rsquo;t need to get a yes.
@@ -116,7 +123,7 @@ export function Home(props: {
         <div className="door-card">
           <h2>On Margaret&rsquo;s door</h2>
           <dl>
-            {DOOR_CARD.map(([term, detail]) => (
+            {copy.card.map(([term, detail]) => (
               <div key={term}>
                 <dt>{term}</dt>
                 <dd>{detail}</dd>
@@ -134,9 +141,7 @@ export function Home(props: {
               </div>
             ))}
           </dl>
-          <p>
-            Whether she has a shower doesn&rsquo;t change your feedback. How you treat her does.
-          </p>
+          <p>{copy.unchanged} How you treat her does.</p>
         </div>
       </section>
     </div>

@@ -9,6 +9,8 @@ import type {
   TurnResponse,
 } from '../shared/api.ts';
 
+import type { ScenarioId } from '../shared/scenarios.ts';
+
 export class RequestError extends Error {
   readonly code: string;
   constructor(code: string, message: string) {
@@ -45,8 +47,11 @@ async function send<T>(method: string, path: string, sessionId?: string, body?: 
 
 export const api = {
   info: () => send<AppInfo>('GET', '/api/info'),
-  start: (accessCode?: string) =>
-    send<StartResponse>('POST', '/api/session', undefined, accessCode ? { accessCode } : {}),
+  start: (accessCode?: string, scenario?: ScenarioId) =>
+    send<StartResponse>('POST', '/api/session', undefined, {
+      ...(accessCode && { accessCode }),
+      ...(scenario && { scenario }),
+    }),
   turn: (id: string, turn: TurnRequest) =>
     send<TurnResponse>('POST', '/api/session/turn', id, turn),
   pause: (id: string) => send<StepOut>('POST', '/api/session/pause', id),

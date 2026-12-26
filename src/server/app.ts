@@ -140,12 +140,12 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
     '/api/session',
     { config: { rateLimit: { max: 40, timeWindow: '1 minute' } } },
     async (request, reply): Promise<StartResponse | ApiError> => {
-      const { accessCode = '' } = startRequestSchema.parse(request.body);
+      const { accessCode = '', scenario } = startRequestSchema.parse(request.body);
       if (config.ACCESS_CODE && !sameSecret(accessCode, config.ACCESS_CODE)) {
         reply.status(401);
         return { error: { code: 'access_code', message: 'That class code is not right.' } };
       }
-      return sessions.start();
+      return sessions.start(scenario);
     },
   );
 

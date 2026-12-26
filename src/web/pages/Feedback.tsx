@@ -5,7 +5,6 @@ import {
   type Moment,
   type Mood,
   type Rating,
-  type Worry,
 } from '../../shared/api.ts';
 import { Portrait } from '../Portrait.tsx';
 import { PageLink, type Go } from '../router.tsx';
@@ -16,13 +15,6 @@ const RATING: Record<Rating, string> = {
   developing: 'Developing',
   needs_work: 'Needs work',
   not_enough_evidence: 'Not enough to judge',
-};
-
-const WORRY: Record<Worry, string> = {
-  told: 'She is tired of being told what to do.',
-  cold: 'The bathroom is cold, and she feels it in her bones.',
-  fall: 'She slipped in a shower last winter, and it frightened her.',
-  undressed: 'She hates being undressed in front of someone she doesn\u2019t know.',
 };
 
 type Shown = Pick<Moment, 'said' | 'reply' | 'mood'>;
@@ -86,7 +78,7 @@ function Moments(props: {
   );
 }
 
-function Worries({ found }: { found: Worry[] }) {
+function Worries({ found }: { found: string[] }) {
   return (
     <section className="worries">
       <h2>What Margaret told you</h2>
@@ -94,7 +86,7 @@ function Worries({ found }: { found: Worry[] }) {
         <>
           <ul>
             {found.map((worry) => (
-              <li key={worry}>{WORRY[worry]}</li>
+              <li key={worry}>{worry}</li>
             ))}
           </ul>
           <p>There may be more she hasn&rsquo;t said.</p>

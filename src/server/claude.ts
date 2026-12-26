@@ -4,13 +4,12 @@ import type { z } from 'zod';
 import { BrainError, parseOutput, type Brain, type BrainResult, type History } from './brain.ts';
 import { costOf } from './cost.ts';
 import {
-  FEEDBACK_SYSTEM,
-  MARGARET_SYSTEM,
   feedbackOutputSchema,
-  turnOutputSchema,
+  turnSchemaFor,
   type FeedbackOutput,
   type TurnOutput,
 } from './persona.ts';
+import { SHOWER, type Scenario } from './scenarios/index.ts';
 
 type ClaudeMessage = Anthropic.Beta.BetaMessageParam;
 
@@ -55,10 +54,14 @@ export class ClaudeBrain implements Brain {
     this.client = client;
   }
 
-  turn(history: History, signal?: AbortSignal): Promise<BrainResult<TurnOutput>> {
+  turn(
+    history: History,
+    signal?: AbortSignal,
+    scenario: Scenario = SHOWER,
+  ): Promise<BrainResult<TurnOutput>> {
     return this.call({
-      schema: turnOutputSchema,
-      system: MARGARET_SYSTEM,
+      schema: turnSchemaFor(Object.keys(scenario.worries)),
+      system: scenario.system,
       messages: toClaude(history),
       effort: 'low', // A spoken reply has to arrive quickly.
       maxTokens: 4000, // Includes thinking; replies themselves are under 100 tokens.
@@ -67,10 +70,10 @@ export class ClaudeBrain implements Brain {
     });
   }
 
-  feedback(transcript: string): Promise<BrainResult<FeedbackOutput>> {
+  feedback(transcript: string, scenario: Scenario = SHOWER): Promise<BrainResult<FeedbackOutput>> {
     return this.call({
       schema: feedbackOutputSchema,
-      system: FEEDBACK_SYSTEM,
+      system: scenario.feedbackSystem,
       messages: [{ role: 'user', content: transcript }],
       effort: 'medium',
       maxTokens: 8000,
