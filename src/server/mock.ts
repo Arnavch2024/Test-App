@@ -59,5 +59,6 @@ function make(
   reply: string,
   student_wellbeing: TurnOutput['student_wellbeing'] = 'ok',
 ): TurnOutput {
-  return { student_wellbeing, approach, shower_decision: 'refusing', mood, reply };
+  const worry_shared = reply.includes('cold') ? ('cold' as const) : ('none' as const);
+  return { student_wellbeing, approach, shower_decision: 'refusing', mood, worry_shared, reply };
 }

@@ -12,6 +12,7 @@ import {
   type StepOutLevel,
   type TurnRequest,
   type TurnResponse,
+  type Worry,
 } from '../shared/api.ts';
 import { BrainError, type Brain, type History, type Message } from './brain.ts';
 import type { Config } from './config.ts';
@@ -24,6 +25,7 @@ import {
   type TurnOutput,
 } from './persona.ts';
 import { buildStepOut, detectExplicitDistress } from './safety.ts';
+import { WORRIES, worriesFound, worryNote } from './worries.ts';
 
 type Phase = 'active' | 'paused' | 'stopped' | 'ended';
 type Approach = TurnOutput['approach'];
@@ -33,6 +35,8 @@ interface Exchange {
   margaret: string;
   approach: Approach;
   mood: Mood;
+  /** The worry she told the student about in this reply. */
+  worry: Worry | null;
   /** Margaret was told to repeat herself in this reply. */
   slip: boolean;
   /** How things stood before it, so the student can go back and try again. */
@@ -82,6 +86,10 @@ export function nextTrust(trust: number, approach: Approach): number {
 export function consentGuard(output: TurnOutput, trustAfter: number): TurnOutput | null {
   const pressured = output.approach === 'rushed' || output.approach === 'forceful';
   if (pressured && output.shower_decision.startsWith('agreed')) {
+    return { ...PRESSURE_GUARD, approach: output.approach };
+  }
+  // A deep worry is never the reward for pushing her.
+  if (pressured && output.worry_shared !== 'none' && WORRIES[output.worry_shared].deep) {
     return { ...PRESSURE_GUARD, approach: output.approach };
   }
   if (output.shower_decision === 'agreed_shower' && trustAfter < TRUST_TO_AGREE) {
@@ -149,8 +157,13 @@ export function verifiedQuote(quote: string, studentLines: string[]): string | n
   return said ? quote.trim() : null;
 }
 
-function appNote(trust: number, request: TurnRequest, slip: boolean): string {
-  const parts = [`Trust before this message: ${trust} out of 10.`];
+function appNote(
+  trust: number,
+  found: readonly Worry[],
+  request: TurnRequest,
+  slip: boolean,
+): string {
+  const parts = [`Trust before this message: ${trust} out of 10.`, worryNote(found)];
   if (request.wordsPerMinute) {
     parts.push(`The student spoke at about ${Math.round(request.wordsPerMinute)} words a minute.`);
   }
@@ -169,6 +182,7 @@ function openingHistory(): History {
     approach: 'neutral',
     shower_decision: 'refusing',
     mood: 'guarded',
+    worry_shared: 'none',
     reply: OPENING_LINE,
   };
   return [
@@ -264,7 +278,10 @@ export class SessionService {
       const attempt: History = [
         ...session.history,
         { role: 'student', text: request.text },
-        { role: 'note', text: appNote(session.trust, request, slip) },
+        {
+          role: 'note',
+          text: appNote(session.trust, worriesFound(session.exchanges), request, slip),
+        },
       ];
       const result = await this.think(session, attempt);
       if (!result) return buildStepOut('check_in', this.config);
@@ -292,6 +309,7 @@ export class SessionService {
         approach: output.approach,
         mood: output.mood,
         slip: slip && !guarded,
+        worry: output.worry_shared === 'none' ? null : output.worry_shared,
         before: { history, trust: trustBefore, mood },
       });
       session.history = [...attempt, entry];
@@ -420,6 +438,7 @@ export class SessionService {
       summary: data.summary,
       trySaying: data.try_saying,
       moments: findMoments(exchanges),
+      worries: worriesFound(exchanges),
       communication: area('communication'),
       consent: area('consent'),
       dignity: area('dignity'),
