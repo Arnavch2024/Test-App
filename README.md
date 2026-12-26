@@ -48,7 +48,11 @@ Settings are listed in [.env.example](.env.example). Before students use it, set
 5. If Margaret "agreed" while being pushed, or agreed to a shower before trust was rebuilt, the server replaces that reply.
 6. Otherwise trust goes up or down, and Margaret's line is spoken. The whole conversation goes with every call, which is how she remembers.
 
-Her reasons for refusing form a small dependency graph in [worries.ts](src/server/worries.ts): the cold, then the slip, then being undressed, each volunteered only after the one before. Being tired of being told what to do can come at any time. A gentle, direct question can still reach a later one, and the server blocks the two deeper ones when the student is rushing or forcing her. The order is guidance to the model, so only that block is guaranteed. The feedback lists what she told the student, without a score.
+Her reasons for refusing form a small dependency graph in [shower.ts](src/server/scenarios/shower.ts): the cold, then the slip, then being undressed, each volunteered only after the one before. Being tired of being told what to do can come at any time. A gentle, direct question can still reach a later one, and the server blocks the two deeper ones when the student is rushing or forcing her. The order is guidance to the model, so only that block is guaranteed. The feedback lists what she told the student, without a score.
+
+### Adding situations
+
+The task is the shower. Each situation is one file in [src/server/scenarios](src/server/scenarios): her opening line, the instructions, the worry graph and what the feedback looks for. As an extra, to show another can be added, there is a short mealtime one in [meal.ts](src/server/scenarios/meal.ts). It is a first version with much less testing than the shower. To add your own, copy it, register it, and add its name and home-page text in [scenarios.ts](src/shared/scenarios.ts). No care professional has reviewed either situation, so have one check them before students use them.
 
 The feedback page marks the turns that changed her mood. Going back to one restores the conversation, trust and mood from just before it, so she has no memory of what came after.
 
@@ -74,7 +78,7 @@ npm run build && npx playwright install chromium && npm run test:e2e
 npm run eval     # real model, uses your quota
 ```
 
-The first three use a scripted Margaret and stand-in speech devices. They prove the rules, screens and failure handling, not the AI's behaviour or real audio. `npm run eval` checks behaviour: 15 scenarios covering her worries, patient, rushed and forceful students, memory, repeating herself on a long visit, prompt injection, real distress, and things that only look like distress. Run it after changing a prompt or model, and read the transcripts it saves in `evals/results`.
+The first three use a scripted Margaret and stand-in speech devices. They prove the rules, screens and failure handling, not the AI's behaviour or real audio. `npm run eval` checks behaviour: 18 scenarios (three for the mealtime extra) covering her worries, patient, rushed and forceful students, memory, repeating herself on a long visit, prompt injection, real distress, and things that only look like distress. Run it after changing a prompt or model, and read the transcripts it saves in `evals/results`.
 
 GitHub Actions runs lint, types, tests, browser tests, a dependency audit, secret scanning, CodeQL and a container check on every pull request. The live evaluation is started by hand.
 
