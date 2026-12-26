@@ -46,6 +46,55 @@ describe('memory', () => {
   });
 });
 
+describe('her worries, a dependency graph', () => {
+  const note = (brain: ScriptedBrain, turn: number) => String(brain.turns[turn]!.at(-1)!.text);
+  const heard = (
+    worry_shared: 'cold' | 'fall',
+    approach: 'respectful' | 'forceful' = 'respectful',
+  ) => output({ worry_shared, approach });
+  const found = async (service: SessionService, id: string) => {
+    const result = await service.end(id);
+    return result.kind === 'feedback' ? result.worries : null;
+  };
+
+  it('opens a deeper worry only after the one it rests on', async () => {
+    const { service, id, brain } = setup(new ScriptedBrain(heard('cold'), heard('fall')));
+    for (const text of ['one', 'two', 'three']) await service.turn(id, { text });
+    expect(note(brain, 0)).toMatch(
+      /may bring up now: told.*cold.*Not to bring up.*fall.*undressed/,
+    );
+    expect(note(brain, 1)).toMatch(
+      /already told: cold.*may bring up now:.*fall.*Not to.*undressed/,
+    );
+    expect(note(brain, 2)).toMatch(/already told: cold.*fall.*may bring up now:.*undressed/);
+    expect(await found(service, id)).toEqual(['cold', 'fall']);
+  });
+
+  it('never gives a deep worry to a student who is pushing', async () => {
+    const { service, id } = setup(new ScriptedBrain(heard('fall', 'forceful')));
+    const reply = await service.turn(id, { text: 'Tell me now.' });
+    expect(reply).toMatchObject({ kind: 'margaret', text: PRESSURE_GUARD.reply });
+    expect(await found(service, id)).toEqual([]);
+  });
+
+  it('does not count a cross remark to a pushy student as heard', async () => {
+    const { service, id, brain } = setup(new ScriptedBrain(heard('cold', 'forceful')));
+    await service.turn(id, { text: 'one' });
+    await service.turn(id, { text: 'two' });
+    expect(note(brain, 1)).not.toContain('already told');
+  });
+
+  it('forgets later worries when the student goes back', async () => {
+    const { service, id, brain } = setup(new ScriptedBrain(output(), heard('cold')));
+    await service.turn(id, { text: 'one' });
+    await service.turn(id, { text: 'two' });
+    await service.end(id);
+    await service.retry(id, 1);
+    await service.turn(id, { text: 'again' });
+    expect(note(brain, 2)).not.toContain('already told');
+  });
+});
+
 describe('memory slips on a long visit', () => {
   const talk = async (random: () => number, turns: number) => {
     const visit = setup(new ScriptedBrain(), {}, random);

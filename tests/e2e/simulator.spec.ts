@@ -53,6 +53,7 @@ test('a spoken conversation, remembered, ending in feedback', async ({ page }) =
 
   await page.getByRole('button', { name: 'Finish and get feedback' }).click();
   await expect(page.getByRole('heading', { name: 'Your feedback' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'What Margaret told you' })).toBeVisible();
   for (const area of ['Communication', 'Consent', 'Dignity']) {
     await expect(page.getByRole('heading', { name: area })).toBeVisible();
   }

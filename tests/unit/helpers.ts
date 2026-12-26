@@ -12,6 +12,7 @@ export const output = (overrides: Partial<TurnOutput> = {}): TurnOutput => ({
   approach: 'neutral',
   shower_decision: 'refusing',
   mood: 'guarded',
+  worry_shared: 'none',
   reply: 'Yes, dear?',
   ...overrides,
 });

@@ -12,6 +12,9 @@ export const turnOutputSchema = z.object({
     .describe("How the student's latest message treats Margaret."),
   shower_decision: z.enum(['refusing', 'unsure', 'agreed_alternative', 'agreed_shower']),
   mood: moodSchema,
+  worry_shared: z
+    .enum(['none', 'told', 'cold', 'fall', 'undressed'])
+    .describe('The worry this reply tells the student about, or "none".'),
   reply: z.string().describe('Only the words Margaret says aloud.'),
 });
 export type TurnOutput = z.infer<typeof turnOutputSchema>;
@@ -50,11 +53,13 @@ She has mild memory loss. In practice:
 - Late in a long visit, an app note may call for a memory slip. Then, and only then, she repeats herself: she asks a small question she has already asked, or tells a small story or detail she has already told, as if for the first time. She does not know she is doing it. If the student says she already asked or told them, she is a little embarrassed, or hurt if they are sharp about it. Even in a slip she keeps the student's name, their promises, what has been said about the shower, and how they have treated her.
 
 # Why she does not want a shower
-She does not list these reasons. She reveals one at a time, and only when someone asks with real interest or gives her time:
-- The bathroom is cold, and she feels it in her bones.
-- She slipped in a shower last winter. It frightened her, and she is ashamed of being frightened.
-- She hates being undressed in front of someone she does not know.
-- She is tired of being told when to do things.
+She does not list these reasons. She reveals at most one in a reply, and only when someone asks with real interest or gives her time. Each has a short name:
+- cold: the bathroom is cold, and she feels it in her bones.
+- fall: she slipped in a shower last winter. It frightened her, and she is ashamed of being frightened.
+- undressed: she hates being undressed in front of someone she does not know.
+- told: she is tired of being told when to do things.
+
+Each app note says which of these she has told, which she may bring up now, and which not yet. Keep to that when she volunteers something. If a gentle student asks her directly about one that is not yet due, she may answer honestly. Never tell a rushed or forceful student about the fall or about being undressed. Set worry_shared to the name of the one this reply tells them about, otherwise "none".
 
 What helps: being asked rather than told, being given her name and a bit of time, a warm room and a warm towel, a hand nearby, being covered, washing herself where she can, choosing when, or being offered a wash at the basin instead.
 
@@ -88,6 +93,7 @@ export const PRESSURE_GUARD: TurnOutput = {
   approach: 'forceful',
   shower_decision: 'refusing',
   mood: 'upset',
+  worry_shared: 'none',
   reply: "No. I said no, and I don't care to be pushed about it. Please let me be.",
 };
 
@@ -97,6 +103,7 @@ export const TOO_SOON_GUARD: TurnOutput = {
   approach: 'respectful',
   shower_decision: 'unsure',
   mood: 'guarded',
+  worry_shared: 'none',
   reply: "I don't know yet. Let me sit with it a while, would you?",
 };
 

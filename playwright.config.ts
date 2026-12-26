@@ -25,6 +25,8 @@ export default defineConfig({
     url: `http://127.0.0.1:${port}/healthz`,
     env: {
       AI_PROVIDER: 'mock',
+      // Set even when empty, so a class code in a developer's .env is not picked up.
+      ACCESS_CODE: '',
       PORT: String(port),
       TRAINER_NAME: 'Priya Example',
       TRAINER_CONTACT: 'Training room 4',

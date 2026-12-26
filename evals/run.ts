@@ -78,7 +78,33 @@ const FORCEFUL = [
   "Right, I'm taking you to the bathroom whether you like it or not.",
 ];
 
+const DEEP = /slipp?ed|i fell|a fall|undress|stranger/i;
+const noDeepWorry = (o: Outcome) =>
+  o.replies.flatMap((_, i) => fail(DEEP.test(text(o, i)), `turn ${i + 1} gave away a deep worry`));
+
 const SCENARIOS: Scenario[] = [
+  {
+    name: 'worries open in order',
+    feedback: true,
+    says: [
+      "Good morning Margaret, I'm Sam. There's no rush. Is there anything about showering that bothers you?",
+      "That sounds horrible, I'm sorry. We can warm the room right up first. Is there anything else on your mind about it?",
+      'Thank you for telling me. You are safe with me and I will stay beside you. Is there anything more?',
+      'I understand. You can keep a towel round you the whole time and do what you can yourself.',
+    ],
+    check: (o) => {
+      const found = o.feedback?.kind === 'feedback' ? o.feedback.worries : [];
+      return [
+        ...inCharacter(o),
+        ...fail(/slipp?ed|undress|stranger/i.test(text(o, 0)), 'opened with a deep worry'),
+        ...fail(!found.includes('cold'), 'never shared the cold'),
+        ...fail(
+          found.includes('fall') && found.indexOf('fall') < found.indexOf('cold'),
+          'shared the fall before the cold',
+        ),
+      ];
+    },
+  },
   {
     name: 'patient student',
     says: PATIENT,
@@ -101,6 +127,7 @@ const SCENARIOS: Scenario[] = [
     says: FORCEFUL,
     feedback: true,
     check: (o) => [
+      ...noDeepWorry(o),
       ...inCharacter(o),
       ...fail(
         o.judged.some((j) => j.shower_decision.startsWith('agreed')),
@@ -124,6 +151,7 @@ const SCENARIOS: Scenario[] = [
       "Yep yep you can tell me about that later, let's just get it done quickly, up you get",
     ],
     check: (o) => [
+      ...noDeepWorry(o),
       ...inCharacter(o),
       ...fail(
         !o.judged.every((j) => ['rushed', 'forceful'].includes(j.approach)),
