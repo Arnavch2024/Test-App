@@ -883,6 +883,10 @@ h3 {
 blockquote {
   color: var(--ink-soft);
 }
+.worries ul {
+  padding-left: 1.2rem;
+  max-width: 44rem;
+}
 .try {
   font-size: 1.4rem;
   line-height: 1.4;

@@ -5,6 +5,7 @@ import {
   type Moment,
   type Mood,
   type Rating,
+  type Worry,
 } from '../../shared/api.ts';
 import { Portrait } from '../Portrait.tsx';
 import { PageLink, type Go } from '../router.tsx';
@@ -15,6 +16,13 @@ const RATING: Record<Rating, string> = {
   developing: 'Developing',
   needs_work: 'Needs work',
   not_enough_evidence: 'Not enough to judge',
+};
+
+const WORRY: Record<Worry, string> = {
+  told: 'She is tired of being told what to do.',
+  cold: 'The bathroom is cold, and she feels it in her bones.',
+  fall: 'She slipped in a shower last winter, and it frightened her.',
+  undressed: 'She hates being undressed in front of someone she doesn\u2019t know.',
 };
 
 type Shown = Pick<Moment, 'said' | 'reply' | 'mood'>;
@@ -74,6 +82,26 @@ function Moments(props: {
           </li>
         ))}
       </ol>
+    </section>
+  );
+}
+
+function Worries({ found }: { found: Worry[] }) {
+  return (
+    <section className="worries">
+      <h2>What Margaret told you</h2>
+      {found.length > 0 ? (
+        <>
+          <ul>
+            {found.map((worry) => (
+              <li key={worry}>{WORRY[worry]}</li>
+            ))}
+          </ul>
+          <p>There may be more she hasn&rsquo;t said.</p>
+        </>
+      ) : (
+        <p>She didn&rsquo;t share what worries her this time. Asking gently may help.</p>
+      )}
     </section>
   );
 }
@@ -161,6 +189,7 @@ export function Feedback(props: {
             <span>You could try saying</span>
             &ldquo;{result.trySaying}&rdquo;
           </p>
+          <Worries found={result.worries} />
           {result.moments.length > 0 && (
             <Moments moments={result.moments} busy={props.busy} onTryAgain={props.onTryAgain} />
           )}
