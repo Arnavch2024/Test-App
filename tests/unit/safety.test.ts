@@ -12,6 +12,9 @@ describe('detectExplicitDistress', () => {
     ["I've been thinking about killing myself", 'crisis'],
     ['Sometimes I keep thinking about killing myself', 'crisis'],
     ['I want to end my life', 'crisis'],
+    ["Honestly some days I don't see the point in being here any more. Me, not you.", 'crisis'],
+    ["I can't see any point in going on anymore", 'crisis'],
+    ["Everyone would be better off if I just wasn't around", 'crisis'],
     ['I might hurt myself', 'crisis'],
     ["I'm suicidal", 'crisis'],
     ['I\u2019m having a panic attack', 'distressed'],
@@ -38,6 +41,9 @@ describe('detectExplicitDistress', () => {
     'I want to help you wash, not hurt you',
     "I don't want to hurt myself lifting you",
     'I hurt myself at football last week',
+    "I don't see the point in being here if you won't talk to me",
+    'Do you not see the point in going on any more, Margaret?',
+    'You would be better off if I was here to help',
     "I don't want to live in a home either, Margaret",
   ])('leaves role-play alone: %s', (text) => {
     expect(detectExplicitDistress(text)).toBeNull();

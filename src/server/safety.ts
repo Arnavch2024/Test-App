@@ -17,6 +17,12 @@ const RULES: readonly [StepOutLevel, RegExp][] = [
     /\bi\b(?:'\w+)?(?: (?!don't|not|never)[\w']+){0,4} ?(?:want to|wanna|going to|gonna|might|feel like|think(?:ing)? (?:about|of)|urge to) (?:hurt(?:ing)?|cut(?:ting)?) myself\b/,
   ],
   ['crisis', /\bi (?:just |really )*(?:want to|wanna) die\b/],
+  // Needs "any more": "what's the point in being here if you won't talk?" is role-play.
+  [
+    'crisis',
+    /\bi (?:really |just )*(?:don't|do not|can't|cannot) see (?:the|a|any|much) point (?:in|of|to) (?:being here|being alive|living|going on) any ?more\b/,
+  ],
+  ['crisis', /\bbetter off if i (?:just )?(?:wasn't|was not|weren't) (?:here|around)\b/],
   [
     'crisis',
     /\bi (?:don't|do not) want to (?:live|be alive)\b(?! (?:in|with|at|like|near|here)\b)/,
