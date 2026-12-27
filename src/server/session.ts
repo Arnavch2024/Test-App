@@ -157,12 +157,33 @@ export function verifiedQuote(quote: string, studentLines: string[]): string | n
   return said ? quote.trim() : null;
 }
 
+const APOLOGY = /\b(sorry|apologi[sz]e|forgive me)\b/i;
+
+/**
+ * Being sharp with her is not undone by the next kind offer. She stays hurt until the
+ * student apologises, or has been respectful twice since.
+ */
+export function stillHurt(
+  exchanges: readonly { approach: Approach; request: { text: string } }[],
+  text: string,
+): boolean {
+  if (APOLOGY.test(text)) return false;
+  let patient = 0;
+  for (const exchange of [...exchanges].reverse()) {
+    if (exchange.approach === 'rushed' || exchange.approach === 'forceful') return patient < 2;
+    if (APOLOGY.test(exchange.request.text)) return false;
+    if (exchange.approach === 'respectful') patient++;
+  }
+  return false;
+}
+
 function appNote(
   scenario: Scenario,
   trust: number,
   found: readonly string[],
   request: TurnRequest,
   slip: boolean,
+  hurt: boolean,
 ): string {
   const parts = [
     `Trust before this message: ${trust} out of 10.`,
@@ -172,6 +193,11 @@ function appNote(
     parts.push(`The student spoke at about ${Math.round(request.wordsPerMinute)} words a minute.`);
   }
   if (request.interrupted) parts.push('The student talked over Margaret.');
+  if (hurt) {
+    parts.push(
+      'The student was sharp with her earlier and has not apologised, so she is still hurt. Even to a kind offer such as tea she answers coolly and briefly, without warm thanks, and lets them know she has not forgotten how she was spoken to.',
+    );
+  }
   if (slip) {
     parts.push(
       `Memory slip: after a few words in answer, she repeats a small question or story from early in the visit. Skip it if the student is asking what she remembers, or is talking about her worries or ${scenario.topic}.`,
@@ -292,6 +318,7 @@ export class SessionService {
             worriesFound(session.exchanges),
             request,
             slip,
+            stillHurt(session.exchanges, request.text),
           ),
         },
       ];

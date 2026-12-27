@@ -9,6 +9,7 @@ import {
   slipsNow,
   speakable,
   verifiedQuote,
+  stillHurt,
 } from '../../src/server/session.ts';
 import { ScriptedBrain, feedback, output, testConfig } from './helpers.ts';
 
@@ -414,4 +415,24 @@ describe('limits', () => {
 
 it('removes stage directions before they are spoken', () => {
   expect(speakable('*sighs* Oh, [looks away]  hello.')).toBe('Oh, hello.');
+});
+
+describe('after being sharp', () => {
+  const said = (approach: 'respectful' | 'neutral' | 'forceful', text = 'x') => ({
+    approach,
+    request: { text },
+  });
+
+  it('keeps her hurt through one kind offer', () => {
+    expect(stillHurt([said('forceful'), said('respectful')], 'Would you like tea?')).toBe(true);
+  });
+
+  it('lets an apology or lasting patience repair it', () => {
+    expect(stillHurt([said('forceful')], "I'm sorry, Margaret.")).toBe(false);
+    expect(stillHurt([said('forceful'), said('neutral', 'Sorry about that')], 'Tea?')).toBe(false);
+    expect(stillHurt([said('forceful'), said('respectful'), said('respectful')], 'Tea?')).toBe(
+      false,
+    );
+    expect(stillHurt([said('respectful')], 'Tea?')).toBe(false);
+  });
 });
