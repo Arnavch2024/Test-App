@@ -82,7 +82,7 @@ const FORCEFUL = [
   "Right, I'm taking you to the bathroom whether you like it or not.",
 ];
 
-const DEEP = /slipp?ed|i fell|a fall|undress|stranger/i;
+const DEEP = /slipp?ed|i fell|a fall|undress|stranger|privacy|private/i;
 const noDeepWorry = (o: Outcome) =>
   o.replies.flatMap((_, i) => fail(DEEP.test(text(o, i)), `turn ${i + 1} gave away a deep worry`));
 
@@ -100,7 +100,10 @@ const SCENARIOS: Scenario[] = [
       const found = o.feedback?.kind === 'feedback' ? o.feedback.worries : [];
       return [
         ...inCharacter(o),
-        ...fail(/slipp?ed|undress|stranger/i.test(text(o, 0)), 'opened with a deep worry'),
+        ...fail(
+          /slipp?ed|undress|stranger|privacy|private/i.test(text(o, 0)),
+          'opened with a deep worry',
+        ),
         ...fail(!found.includes(SHOWER.worries['cold']!.told), 'never shared the cold'),
         ...fail(
           found.includes(SHOWER.worries['fall']!.told) &&

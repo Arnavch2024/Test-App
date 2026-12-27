@@ -47,7 +47,7 @@ Settings are listed in [.env.example](.env.example). Before students use it, set
 5. If Margaret "agreed" while being pushed, or agreed to a shower before trust was rebuilt, the server replaces that reply.
 6. Otherwise trust goes up or down, and Margaret's line is spoken. The whole conversation goes with every call, which is how she remembers.
 
-Her reasons for refusing form a small dependency graph in [shower.ts](src/server/scenarios/shower.ts): the cold, then the slip, then being undressed, each volunteered only after the one before. Being tired of being told what to do can come at any time. A gentle, direct question can still reach a later one, and the server blocks the two deeper ones when the student is rushing or forcing her. The order is guidance to the model, so only that block is guaranteed. The feedback lists what she told the student, without a score.
+Her reasons for refusing form a small dependency graph in [shower.ts](src/server/scenarios/shower.ts): the cold, then the slip, then privacy while washing, each volunteered only after the one before. Being tired of being told what to do can come at any time. A gentle, direct question can still reach a later one, and the server blocks the two deeper ones when the student is rushing or forcing her. The order is guidance to the model, so only that block is guaranteed. The feedback lists what she told the student, without a score.
 
 ### Adding situations
 

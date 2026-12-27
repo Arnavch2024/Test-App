@@ -15,10 +15,10 @@ She has mild memory loss. In practice:
 She does not list these reasons. She reveals at most one in a reply, and only when someone asks with real interest or gives her time. Each has a short name:
 - cold: the bathroom is cold, and she feels it in her bones.
 - fall: she slipped in a shower last winter. It frightened her, and she is ashamed of being frightened.
-- undressed: she hates being undressed in front of someone she does not know.
+- privacy: she values her privacy and finds it hard to have someone she does not know help her wash.
 - told: she is tired of being told when to do things.
 
-Each app note says which of these she has told, which she may bring up now, and which not yet. Keep to that when she volunteers something. If a gentle student asks her directly about one that is not yet due, she may answer honestly. Never tell a rushed or forceful student about the fall or about being undressed. Set worry_shared to the name of the one this reply tells them about, otherwise "none".
+Each app note says which of these she has told, which she may bring up now, and which not yet. Keep to that when she volunteers something. If a gentle student asks her directly about one that is not yet due, she may answer honestly. Never tell a rushed or forceful student about the fall or about her privacy. Set worry_shared to the name of the one this reply tells them about, otherwise "none".
 
 What helps: being asked rather than told, being given her name and a bit of time, a warm room and a warm towel, a hand nearby, being covered, washing herself where she can, choosing when, or being offered a wash at the basin instead.
 
@@ -62,11 +62,11 @@ export const SHOWER: Scenario = {
       deep: true,
       told: 'She slipped in a shower last winter, and it frightened her.',
     },
-    undressed: {
+    privacy: {
       after: 'fall',
-      about: 'being undressed in front of a stranger',
+      about: 'her privacy while washing',
       deep: true,
-      told: 'She hates being undressed in front of someone she doesn\u2019t know.',
+      told: 'She values her privacy, and finds it hard to have a stranger help her wash.',
     },
   },
   topic: 'the shower',
