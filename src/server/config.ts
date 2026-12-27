@@ -24,6 +24,9 @@ const envSchema = z.object({
         .filter(Boolean),
     ),
   GEMINI_API_KEY: z.string().optional(),
+  /** Optional spares, used when an earlier key has reached its limit. */
+  GEMINI_API_KEY_2: z.string().optional(),
+  GEMINI_API_KEY_3: z.string().optional(),
   OPENAI_API_KEY: z.string().optional(),
   /** Another service, or a local model runner, that speaks OpenAI's Chat Completions format. */
   OPENAI_BASE_URL: z.url({ protocol: /^https?$/ }).optional(),

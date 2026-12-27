@@ -10,7 +10,7 @@ You need Node 22.13 or later, and Microsoft Edge or Chrome. Edge has the most na
 
 ```bash
 npm ci
-cp .env.example .env   # then add your GEMINI_API_KEY
+cp .env.example .env   # then add your GEMINI_API_KEY (GEMINI_API_KEY_2 and _3 are optional spares)
 npm run build
 npm start              # http://localhost:8787
 ```

@@ -49,8 +49,8 @@ function toGemini(history: History): Step[] {
 function toBrainError(error: unknown): BrainError {
   const status = (error as { status?: unknown }).status;
   if (status === 429) return new BrainError('busy', { cause: error });
-  // Google answers 400, not 401, to an invalid key.
-  if (status === 400 || status === 401 || status === 403 || status === 404) {
+  // Google answers 400, not 401, to an invalid key, and 402 when a key's project needs payment.
+  if (status === 400 || status === 401 || status === 402 || status === 403 || status === 404) {
     return new BrainError('misconfigured', { cause: error });
   }
   return new BrainError('unavailable', { cause: error });
@@ -70,12 +70,17 @@ interface CallOptions<S extends z.ZodType> {
 export class GeminiBrain implements Brain {
   readonly mode = 'live';
   private readonly models: readonly string[];
-  private readonly client: GoogleGenAI;
+  private readonly clients: readonly GoogleGenAI[];
+  /** The key that answered last, so a used-up one is not asked first every time. */
+  private current = 0;
 
-  /** Tries each model in turn: free models are often overloaded, seldom all at once. */
-  constructor(models: readonly string[], client: GoogleGenAI) {
+  /**
+   * Tries each model in turn: free models are often overloaded, seldom all at once.
+   * With more than one key, a key at its limit (or rejected) passes the call to the next.
+   */
+  constructor(models: readonly string[], clients: GoogleGenAI | readonly GoogleGenAI[]) {
     this.models = models;
-    this.client = client;
+    this.clients = [clients].flat();
   }
 
   turn(
@@ -110,25 +115,34 @@ export class GeminiBrain implements Brain {
   ): Promise<BrainResult<z.infer<S>>> {
     let failure = new BrainError('misconfigured');
     for (const model of this.models) {
-      try {
-        return await this.callModel(model, options);
-      } catch (error) {
-        if (!(error instanceof BrainError)) throw error;
-        failure = error;
-        const worthAnother = error.reason === 'busy' || error.reason === 'unavailable';
-        if (!worthAnother || options.signal?.aborted) break;
+      const first = this.current;
+      for (let tried = 0; tried < this.clients.length; tried++) {
+        const key = (first + tried) % this.clients.length;
+        try {
+          const result = await this.callModel(this.clients[key]!, model, options);
+          this.current = key;
+          return result;
+        } catch (error) {
+          if (!(error instanceof BrainError)) throw error;
+          failure = error;
+          if (options.signal?.aborted) throw failure;
+          // An overloaded model is overloaded for every key, so move to the next model.
+          if (error.reason !== 'busy' && error.reason !== 'misconfigured') break;
+        }
       }
+      if (failure.reason !== 'busy' && failure.reason !== 'unavailable') break;
     }
     throw failure;
   }
 
   private async callModel<S extends z.ZodType>(
+    client: GoogleGenAI,
     model: string,
     options: CallOptions<S>,
   ): Promise<BrainResult<z.infer<S>>> {
     let response: Interactions.Interaction;
     try {
-      response = await this.client.interactions.create(
+      response = await client.interactions.create(
         {
           model,
           // Google keeps conversations by default. The app sends the history itself instead.

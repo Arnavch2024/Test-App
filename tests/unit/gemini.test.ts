@@ -121,3 +121,29 @@ describe('GeminiBrain', () => {
     await expect(brain.turn(history)).rejects.toMatchObject({ reason });
   });
 });
+
+describe('spare keys', () => {
+  const key = (calls: string[], name: string, status?: number) =>
+    ({
+      interactions: {
+        create: ({ model }: { model: string }) => {
+          calls.push(`${name}:${model}`);
+          return Promise.reject(Object.assign(new Error('x'), { status: status ?? 429 }));
+        },
+      },
+    }) as unknown as GoogleGenAI;
+
+  it('tries every key at its limit, then the next model', async () => {
+    const calls: string[] = [];
+    const brain = new GeminiBrain(['main', 'backup'], [key(calls, 'a'), key(calls, 'b')]);
+    await expect(brain.turn([])).rejects.toMatchObject({ reason: 'busy' });
+    expect(calls).toEqual(['a:main', 'b:main', 'a:backup', 'b:backup']);
+  });
+
+  it('does not repeat an overloaded model on another key', async () => {
+    const calls: string[] = [];
+    const brain = new GeminiBrain(['main', 'backup'], [key(calls, 'a', 503), key(calls, 'b', 503)]);
+    await expect(brain.turn([])).rejects.toMatchObject({ reason: 'unavailable' });
+    expect(calls).toEqual(['a:main', 'a:backup']);
+  });
+});

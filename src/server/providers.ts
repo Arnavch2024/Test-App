@@ -42,9 +42,9 @@ export function createBrain(config: Config): Brain {
       }
       return new GeminiBrain(
         [modelOf(config), ...config.BACKUP_MODELS],
-        new GoogleGenAI({
-          apiKey: config.GEMINI_API_KEY,
-        }),
+        [config.GEMINI_API_KEY, config.GEMINI_API_KEY_2, config.GEMINI_API_KEY_3]
+          .filter((apiKey): apiKey is string => Boolean(apiKey))
+          .map((apiKey) => new GoogleGenAI({ apiKey })),
       );
   }
 }
