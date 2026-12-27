@@ -61,13 +61,9 @@ describe('her worries, a dependency graph', () => {
   it('opens a deeper worry only after the one it rests on', async () => {
     const { service, id, brain } = setup(new ScriptedBrain(heard('cold'), heard('fall')));
     for (const text of ['one', 'two', 'three']) await service.turn(id, { text });
-    expect(note(brain, 0)).toMatch(
-      /may bring up now: told.*cold.*Not to bring up.*fall.*undressed/,
-    );
-    expect(note(brain, 1)).toMatch(
-      /already told: cold.*may bring up now:.*fall.*Not to.*undressed/,
-    );
-    expect(note(brain, 2)).toMatch(/already told: cold.*fall.*may bring up now:.*undressed/);
+    expect(note(brain, 0)).toMatch(/may bring up now: told.*cold.*Not to bring up.*fall.*privacy/);
+    expect(note(brain, 1)).toMatch(/already told: cold.*may bring up now:.*fall.*Not to.*privacy/);
+    expect(note(brain, 2)).toMatch(/already told: cold.*fall.*may bring up now:.*privacy/);
     expect(await found(service, id)).toEqual(
       ['cold', 'fall'].map((worry) => SHOWER.worries[worry]!.told),
     );
