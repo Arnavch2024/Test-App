@@ -6,3 +6,4 @@ playwright-report
 .env
 *.log
 evals/results
+docs/demo-script.md
