@@ -3,7 +3,6 @@
 A voice simulator for care students. The student talks with Margaret, a fictional 82-year-old resident with mild memory loss who doesn't want a shower. How they treat her changes how she responds. At the end they get short feedback on communication, consent and dignity.
 
 - [Design note (one page)](docs/design-note.pdf)
-- [Demo video script](docs/demo-script.md)
 
 ## Run it
 
